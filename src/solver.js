@@ -1,6 +1,6 @@
 // Works out good guesses. Like engine.js, it only takes data in and gives data
 // back, so the terminal and the website share it.
-import { hardModeProblem, scoreGuess } from "./engine.js";
+import { WORD_LENGTH, hardModeProblem, scoreGuess } from "./engine.js";
 
 /** The words that fit every result so far. */
 export function possibleWords(rows, words) {
@@ -9,18 +9,43 @@ export function possibleWords(rows, words) {
 }
 
 /**
+ * The same result as scoreGuess, packed into one number from 0 to 242 (three
+ * colours, five places). It makes no arrays, because the solver needs around a
+ * million scores for one hint. A test checks that it always agrees.
+ */
+export function colourCode(guess, answer) {
+  let code = 0;
+  let used = 0; // One bit for each answer letter already matched.
+  for (let i = 0, place = 1; i < WORD_LENGTH; i++, place *= 3) {
+    if (guess.charCodeAt(i) === answer.charCodeAt(i)) {
+      code += 2 * place;
+      used |= 1 << i;
+    }
+  }
+  const exact = used;
+  for (let i = 0, place = 1; i < WORD_LENGTH; i++, place *= 3) {
+    if (exact & (1 << i)) continue;
+    for (let j = 0; j < WORD_LENGTH; j++) {
+      if (!(used & (1 << j)) && guess.charCodeAt(i) === answer.charCodeAt(j)) {
+        code += place;
+        used |= 1 << j;
+        break;
+      }
+    }
+  }
+  return code;
+}
+
+/**
  * How many wrong words would be left, on average, after playing `guess`.
  * Words that would give the same colours form a group. If the answer is in a
  * group of n, n words remain, and that happens n times out of all the words.
  */
 export function averageLeft(guess, possible) {
-  const groups = new Map();
-  for (const word of possible) {
-    const colours = scoreGuess(guess, word).join();
-    groups.set(colours, (groups.get(colours) ?? 0) + 1);
-  }
+  const groups = new Uint16Array(3 ** WORD_LENGTH);
+  for (const word of possible) groups[colourCode(guess, word)]++;
   let total = 0;
-  for (const size of groups.values()) total += size * size;
+  for (const size of groups) total += size * size;
   // If the guess can itself be the answer, that case leaves nothing to find.
   if (possible.includes(guess)) total -= 1;
   return total / possible.length;

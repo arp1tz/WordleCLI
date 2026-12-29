@@ -51,7 +51,7 @@ The main decision is that **`engine.js` knows the rules and nothing else**. It n
 
 There are two word lists because they do different jobs:
 
-- `solutions.txt` has 276 familiar words that can be the answer.
+- `solutions.txt` has 920 familiar words that can be the answer.
 - `dictionary.txt` has over 12,000 words you are allowed to guess.
 
 With one big list, the answer could be a word nobody knows. With one small list, ordinary guesses would be rejected.
@@ -89,7 +89,7 @@ Everyone needs the same word on the same day, and there is no server to ask. The
 2. Shuffle the answers with a **seeded** random generator. The same seed always gives the same order.
 3. Take the word at that day's position.
 
-No word repeats until all 276 have been used, and then a new seed gives a new order. The trade-off is that someone who reads the code can work out the answer. For a casual game that is fine.
+No word repeats until all 920 have been used, about two and a half years, and then a new seed gives a new order. The trade-off is that someone who reads the code can work out the answer. For a casual game that is fine.
 
 If you edit `solutions.txt`, the daily order changes for everyone.
 
@@ -113,7 +113,9 @@ A small example: nine words are left. Guess A splits them into groups of 7, 1 an
 
 If the guess could itself be the answer, the code subtracts one from the sum, because then nothing is left to find. That makes a possible answer win a close contest.
 
-`CRANE` is the best opening for this word list. It cuts 276 words to about 8 on average. Playing its own hints, the solver finds every answer in at most four guesses, usually three. A test plays all 276 games, in normal and hard mode, to check that none is lost.
+`ARISE` is the best opening for this word list. It cuts 920 words to about 23 on average. Playing its own hints, the solver finds every answer in at most five guesses, usually three. A test plays all 920 games to check that none is lost.
+
+In hard mode it loses 2 of the 920: `TIGHT` and `WATCH`. Once you know `_IGHT`, hard mode lets you change only one letter, and `FIGHT`, `LIGHT`, `MIGHT`, `NIGHT`, `RIGHT` and `SIGHT` all fit. In normal mode you can escape by guessing a word that tests several of those letters at once.
 
 The **analysis** repeats this for each guess you made. It compares averages, not luck: a poor guess can still leave few words by chance.
 
@@ -167,9 +169,9 @@ If a test fails, nothing is published, so the live site stays on the last workin
 | A yellow guess could lose a letter from the history when that key was already green | The board is always drawn from the full score |
 | Crashed when started from another folder | Paths relative to the code |
 | 670 accepted words | More than 12,000 |
-| Repeated answers in the list made some words more likely | 276 unique answers |
+| Repeated answers in the list made some words more likely | 920 unique answers |
 | One file mixed rules, input and drawing | A shared engine with small files around it |
-| No tests, terminal only | 19 automated tests and a website |
+| No tests, terminal only | 20 automated tests and a website |
 
 The first version is still in the Git history, which is a good way to show how the project grew.
 
@@ -179,7 +181,7 @@ The first version is still in the Git history, which is a good way to show how t
 
 **What was the hardest bug?** Repeated letters. One pass through the word cannot get them right, because an exact match later in the word may need the letter first.
 
-**How fast is the solver?** For each of 276 guesses it scores up to 276 words, about 76,000 scores for the first move. That takes a fraction of a second, and the first move is remembered. Checking all 12,000 allowed guesses would be over 40 times slower for little gain.
+**How fast is the solver?** For the first move it scores 920 guesses against 920 words, about 850,000 scores. When I grew the list from 276 words, that took over three seconds. The work grows with the square of the list, so I wrote `colourCode`, which packs the five colours into one number instead of building arrays. It now takes about 0.2 seconds, and a test checks that it always agrees with `scoreGuess`.
 
 **Can players cheat?** Yes, because the answer is worked out on their own device. A competitive version would keep the answer on a server and send back only the colours.
 
@@ -193,7 +195,6 @@ The first version is still in the Git history, which is a good way to show how t
 
 ### Small: an evening each
 
-- **More answers.** 276 words is under a year of daily games. Add common words to `solutions.txt`.
 - **Countdown** to the next daily word.
 - **Definition** of the answer after each game, from a free dictionary API.
 - **Themes** for the terminal and the site.

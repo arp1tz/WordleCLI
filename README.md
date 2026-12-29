@@ -17,6 +17,7 @@ npx https://github.com/arp1tz/WordleCLI/archive/main.tar.gz
 ## Features
 
 - **Daily word:** the same word for everyone each day, worked out without a server
+- **900+ answers:** about two and a half years before a daily word repeats
 - **Random words:** play as many as you like
 - **Hard mode:** every hint you find must be used in later guesses
 - **Hints:** press `?` (or the Hint button) for the guess that rules out the most words

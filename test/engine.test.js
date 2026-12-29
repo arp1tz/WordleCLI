@@ -76,6 +76,6 @@ test("share text shows the pattern and never the word", () => {
 
 test("word files are clean", () => {
   assert.deepEqual(parseWords("Crane\r\ncrane\n toast \nabc\n"), ["crane", "toast"]);
-  assert.ok(solutions.length > 200);
+  assert.ok(solutions.length >= 730); // Two years of daily words;
   assert.ok(solutions.every((word) => allowed.has(word)));
 });
