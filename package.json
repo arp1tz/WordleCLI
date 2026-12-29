@@ -1,6 +1,6 @@
 {
   "name": "cli-wordle",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "A Wordle-style word game for your terminal and your browser, built on one shared JavaScript engine.",
   "type": "module",
   "main": "src/engine.js",

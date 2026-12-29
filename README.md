@@ -12,7 +12,7 @@ npx https://github.com/arp1tz/WordleCLI/archive/main.tar.gz
 
 | Terminal | Browser |
 | --- | --- |
-| ![A game in the terminal](docs/images/terminal.png) | ![The same game in the browser](docs/images/web.png) |
+| ![A recorded game in the terminal: choosing a theme, guessing, taking a hint and winning](docs/images/demo.gif) | ![The same game in the browser](docs/images/web.png) |
 
 ## Features
 
@@ -24,6 +24,8 @@ npx https://github.com/arp1tz/WordleCLI/archive/main.tar.gz
 - **Guess analysis:** after a game, see how many words each guess left and what would have been better
 - **Statistics:** games, win rate, streaks and how many guesses you needed
 - **Shareable results:** an emoji grid that does not give the word away
+- **Animated tiles:** they flip one by one, and never slow down fast typing (terminal and browser)
+- **Five terminal themes,** remembered between games
 - **High contrast:** orange and blue tiles; the terminal also uses brackets when colour is off
 - **12,000+ accepted guesses**, with repeated letters scored correctly
 
@@ -33,12 +35,18 @@ npx https://github.com/arp1tz/WordleCLI/archive/main.tar.gz
 -d, --daily      play today's word
 -r, --random     start a random word straight away
 -H, --hard       hints must be used in later guesses
--c, --contrast   orange and blue tiles
+-t, --theme      classic, contrast, dracula, gruvbox or ocean
+-c, --contrast   the same as --theme contrast
+    --no-animation   show results at once
 -s, --stats      show your statistics
 -h, --help       show all options
 ```
 
 With no options you get a menu. In a cloned copy, pass options after `--`, for example `npm start -- --daily --hard`.
+
+![The five themes](docs/images/themes.png)
+
+Your theme and animation choices are remembered. You can also change them from the menu.
 
 ## Work on it
 
@@ -57,7 +65,8 @@ src/engine.js     the rules, shared by both versions
 src/solver.js     hints and guess analysis, also shared
 src/cli.js        keyboard input and game flow
 src/render.js     terminal drawing
-src/storage.js    saves statistics to ~/.wordlecli.json
+src/themes.js     terminal colours
+src/storage.js    saves statistics and settings to ~/.wordlecli.json
 src/words.js      loads the word lists
 data/             possible answers and accepted guesses
 web/              the browser version

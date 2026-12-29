@@ -51,6 +51,19 @@ test("hints and analysis work in the terminal", () => {
   assert.match(review.stdout, new RegExp(`1  ${answer.toUpperCase()} .*→ 0`));
 });
 
+test("themes are checked, remembered and shown in the menu", () => {
+  const bad = run(["--theme", "nope"]);
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /Unknown theme "nope"\. Choose from: classic, contrast/);
+
+  run(["--theme", "ocean", "--stats"]);
+  assert.match(run([], "q").stdout, /Theme: ocean/);
+  assert.match(run([], "tq").stdout, /Theme: classic/); // Goes round to the first one.
+  run(["--no-animation", "--stats"]);
+  assert.match(run([], "q").stdout, /Theme: classic [^]*Animation: off/);
+  assert.match(run(["--stats"]).stdout, /Played 1 /); // Settings leave statistics alone.
+});
+
 test("quitting early does not count as a game", () => {
   assert.equal(run(["--random"], "cra").status, 0);
   assert.match(run(["--stats"]).stdout, /Played 1 /);

@@ -130,8 +130,25 @@ Two limits are worth knowing. It looks only one guess ahead, so it is a *greedy*
 - **`index.js`** starts the program.
 - **`cli.js`** reads options such as `--daily`, shows the menu and runs the game. It uses *raw mode*, where the terminal passes on every key at once instead of waiting for Enter. That is how letters appear in the tiles as you type.
 - **`render.js`** builds the text to show. Chalk adds colours and Figlet makes the large title.
-- **`storage.js`** keeps statistics in `.wordlecli.json` in your home folder. If the file is missing or damaged, you start fresh instead of seeing a crash.
+- **`themes.js`** holds the colour themes. Each one is a few colours with a name, so adding a theme takes one line.
+- **`storage.js`** keeps statistics and settings in `.wordlecli.json` in your home folder. If the file is missing or damaged, you start fresh instead of seeing a crash.
 - **`words.js`** loads the lists. Paths are relative to the code, so the game works from any folder.
+
+### How the animation works
+
+A terminal cannot move things, so the game draws the whole screen many times, like a flip book.
+
+1. `flipFrames` makes a list of ten pictures: for each tile, one with its edge (`───`) and one with its colour.
+2. `cli.js` draws a picture, waits 80 milliseconds, and draws the next.
+3. When you win, `winFrames` makes a star run along the row.
+
+Three details make it feel right:
+
+- **No flicker.** Clearing the screen before each picture would make it blink. Instead, the cursor goes back to the top and the new picture is written over the old one in a single step.
+- **No waiting.** Key presses are queued. If you type during a flip, the rest is skipped.
+- **No spoilers.** The keyboard changes colour only after the last tile has turned.
+
+`flipFrames` and `winFrames` only make lists, so they can be tested without a screen. The animation is off when the output is not a real terminal, and `--no-animation` turns it off for good.
 
 Allowed guesses are kept in a `Set`. Finding a word in an array means checking entries one by one, while a `Set` goes almost straight to it.
 
@@ -147,10 +164,11 @@ The terminal and the browser keep separate statistics.
 
 ## 8. Tests and deployment
 
-`npm test` runs three sets of tests with Node's built-in test runner:
+`npm test` runs four sets of tests with Node's built-in test runner:
 
 - **Engine tests** check the rules, including repeated letters, hard mode and streaks.
 - **Solver tests** check the filter and the averages, then play every answer.
+- **Drawing tests** check the animation frames and the themes.
 - **Terminal tests** start the real program, send it key presses and read what it prints.
 
 `.github/workflows/ci.yml` runs on every push to `main`:
@@ -171,7 +189,7 @@ If a test fails, nothing is published, so the live site stays on the last workin
 | 670 accepted words | More than 12,000 |
 | Repeated answers in the list made some words more likely | 920 unique answers |
 | One file mixed rules, input and drawing | A shared engine with small files around it |
-| No tests, terminal only | 20 automated tests and a website |
+| No tests, terminal only | 24 automated tests and a website |
 
 The first version is still in the Git history, which is a good way to show how the project grew.
 
@@ -197,7 +215,8 @@ The first version is still in the Git history, which is a good way to show how t
 
 - **Countdown** to the next daily word.
 - **Definition** of the answer after each game, from a free dictionary API.
-- **Themes** for the terminal and the site.
+- **Themes for the site,** to match the terminal.
+- **Resume in the terminal.** If you quit a daily word halfway, the guesses are lost. The website already saves them.
 
 ### Medium: a weekend each
 
@@ -218,4 +237,3 @@ The first version is still in the Git history, which is a good way to show how t
 1. **Give it its own name.** Wordle is a trademark of The New York Times, which has had clones taken down before. An original name makes the project safer and more clearly yours.
 2. **Lead with the solver.** It turns "a Wordle clone" into "a game that teaches you to play better". Put it first when you present the project.
 3. **Publish it to npm** under the new name, so `npx your-name` is all anyone needs.
-4. **Record a short GIF** of the terminal game for the top of the README.

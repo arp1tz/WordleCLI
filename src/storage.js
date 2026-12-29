@@ -2,15 +2,21 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { emptyStats } from "./engine.js";
+import { THEME_NAMES } from "./themes.js";
 
 const file = () => process.env.WORDLECLI_SAVE ?? join(homedir(), ".wordlecli.json");
 
-/** Saved data: { stats, daily }, where daily is the last finished daily game. */
+/** Saved data: statistics, the last finished daily game, and display settings. */
 export function load() {
-  const fresh = { stats: emptyStats(), daily: null };
+  const fresh = { stats: emptyStats(), daily: null, theme: "classic", animation: true };
   try {
     const saved = JSON.parse(readFileSync(file(), "utf8"));
-    return { stats: { ...fresh.stats, ...saved.stats }, daily: saved.daily ?? null };
+    return {
+      ...fresh,
+      ...saved,
+      stats: { ...fresh.stats, ...saved.stats },
+      theme: THEME_NAMES.includes(saved.theme) ? saved.theme : fresh.theme,
+    };
   } catch {
     return fresh; // First run, or an unreadable file.
   }
