@@ -10,6 +10,12 @@ A five-letter word game for your terminal, with a browser version that runs on t
 npx https://github.com/arp1tz/WordleCLI/archive/main.tar.gz
 ```
 
+To keep it, install it once and then type `cli-wordle` in any folder. Run the same command again to update, because `npx` keeps using the first copy it downloaded.
+
+```bash
+npm install -g --prefer-online https://github.com/arp1tz/WordleCLI/archive/main.tar.gz
+```
+
 | Terminal | Browser |
 | --- | --- |
 | ![A recorded game in the terminal: choosing a theme, guessing, taking a hint and winning](docs/images/demo.gif) | ![The same game in the browser](docs/images/web.png) |
