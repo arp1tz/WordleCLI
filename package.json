@@ -1,17 +1,42 @@
 {
   "name": "cli-wordle",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "version": "2.0.0",
+  "description": "A Wordle-style word game for your terminal and your browser, built on one shared JavaScript engine.",
+  "type": "module",
+  "main": "src/engine.js",
+  "bin": {
+    "cli-wordle": "index.js"
   },
-  "keywords": [],
-  "author": "",
+  "files": [
+    "index.js",
+    "src",
+    "data"
+  ],
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test",
+    "build": "node scripts/build-web.js",
+    "web": "node scripts/build-web.js && node scripts/serve.js"
+  },
+  "keywords": [
+    "wordle",
+    "cli",
+    "terminal",
+    "game",
+    "word-game"
+  ],
+  "author": "arp1tz",
   "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arp1tz/WordleCLI.git"
+  },
+  "homepage": "https://arp1tz.github.io/WordleCLI/",
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "chalk": "^4.1.2",
-    "figlet": "^1.11.0",
-    "readline-sync": "^1.4.10"
+    "figlet": "^1.13.2"
   }
 }

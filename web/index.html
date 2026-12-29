@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WordleCLI</title>
+  <meta name="description" content="A terminal word game you can also play in the browser. Six tries, five letters.">
+  <meta name="theme-color" content="#1d161c">
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>WordleCLI</h1>
+    <nav>
+      <button type="button" data-open="help">help</button>
+      <button type="button" data-open="stats">stats</button>
+      <a href="https://github.com/arp1tz/WordleCLI">source</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="command" role="group" aria-label="Game options">
+      <span aria-hidden="true">$ wordle</span>
+      <button type="button" id="daily" disabled aria-pressed="true">--daily</button>
+      <button type="button" id="random" disabled aria-pressed="false">--random</button>
+      <button type="button" id="hard" disabled aria-pressed="false">--hard</button>
+      <button type="button" id="contrast" disabled aria-pressed="false">--contrast</button>
+    </div>
+
+    <div id="board" role="group" aria-label="Guesses"></div>
+    <p id="message" role="status">Loading words…</p>
+    <div id="after" hidden>
+      <button type="button" id="share">Copy result</button>
+      <button type="button" id="again">Play a random word</button>
+    </div>
+    <div id="keyboard" role="group" aria-label="Keyboard"></div>
+  </main>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <h2 id="help-title">How to play</h2>
+    <p>Find the five-letter word in six tries. After each guess, the tiles show how close you were.</p>
+    <ul class="legend">
+      <li><span class="tile" data-state="correct">A</span> Right letter, right place</li>
+      <li><span class="tile" data-state="present">B</span> In the word, somewhere else</li>
+      <li><span class="tile" data-state="absent">C</span> Not in the word</li>
+    </ul>
+    <p><b>--daily</b> gives everyone the same word each day. <b>--hard</b> makes you use every hint you have found.</p>
+    <p>To play in a terminal, with Node.js installed:</p>
+    <pre>npx github:arp1tz/WordleCLI</pre>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+
+  <dialog id="stats" aria-labelledby="stats-title">
+    <h2 id="stats-title">Statistics</h2>
+    <dl id="totals"></dl>
+    <h3>Guesses needed to win</h3>
+    <ol id="distribution"></ol>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+
+  <noscript>This game needs JavaScript.</noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,80 +1,71 @@
 # WordleCLI
-Wordle is word guessing game in which we have to guess a 5-Letter word in a limited tries, I am trying to create a wordle based in Terminal which will be in Command Line Interface which sounds fun.
 
-A terminal-based Wordle clone built using Node.js.
+[![Test and deploy](https://github.com/arp1tz/WordleCLI/actions/workflows/ci.yml/badge.svg)](https://github.com/arp1tz/WordleCLI/actions/workflows/ci.yml)
 
-This project recreates the classic Wordle experience directly inside the terminal with a reactive keyboard, colorful feedback system, replay functionality, and clean CLI aesthetics.
+A five-letter word game for your terminal, with a browser version that runs on the same engine.
 
----
+**[Play it in your browser](https://arp1tz.github.io/WordleCLI/)**, or in a terminal with [Node.js](https://nodejs.org) 20 or newer:
+
+```bash
+npx github:arp1tz/WordleCLI
+```
+
+| Terminal | Browser |
+| --- | --- |
+| ![A game in the terminal](docs/images/terminal.png) | ![The same game in the browser](docs/images/web.png) |
 
 ## Features
 
--  ASCII Art Title
--  Reactive Keyboard UI
--  Word Feedback System
--  Dictionary Validation
--  Replay Functionality
--  Random Secret Word Selection
--  Guess History Tracking
--  Clean Terminal Interface
+- **Daily word:** the same word for everyone each day, worked out without a server
+- **Random words:** play as many as you like
+- **Hard mode:** every hint you find must be used in later guesses
+- **Statistics:** games, win rate, streaks and how many guesses you needed
+- **Shareable results:** an emoji grid that does not give the word away
+- **High contrast:** orange and blue tiles; the terminal also uses brackets when colour is off
+- **12,000+ accepted guesses**, with repeated letters scored correctly
 
----
+## Options
 
-##  Screenshot
+```text
+-d, --daily      play today's word
+-r, --random     start a random word straight away
+-H, --hard       hints must be used in later guesses
+-c, --contrast   orange and blue tiles
+-s, --stats      show your statistics
+-h, --help       show all options
+```
 
-![Gameplay](screenshots/gameplay.png)
+With no options you get a menu. For example, `npx github:arp1tz/WordleCLI --daily --hard`.
 
----
-
-## 🚀 Installation
-
-Clone the repository:
+## Work on it
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/cli-wordle.git
-
-Go into the project folder:
-cd cli-wordle
-
-Install dependencies:
+git clone https://github.com/arp1tz/WordleCLI.git
+cd WordleCLI
 npm install
+npm start        # terminal game
+npm run web      # browser game at http://localhost:4173
+npm test
+```
 
-▶ Run the Game
-node index.js
+```text
+index.js          starts the terminal game
+src/engine.js     the rules, shared by both versions
+src/cli.js        keyboard input and game flow
+src/render.js     terminal drawing
+src/storage.js    saves statistics to ~/.wordlecli.json
+src/words.js      loads the word lists
+data/             possible answers and accepted guesses
+web/              the browser version
+test/             automated tests
+```
 
- Built With
-JavaScript
-Node.js
-Chalk
-Figlet
-readline-sync
+The [project guide](docs/PROJECT_GUIDE.md) explains how everything works, from the beginning, and lists ideas for what to build next.
 
- How To Play
-Guess the hidden 5-letter word.
-You have 6 attempts.
-Color meanings:
-🟩 Correct letter in correct position
-🟨 Correct letter in wrong position
-🟫 Letter not in the word
+## Credits
 
+Made by [arp1tz](https://github.com/arp1tz) with Node.js, [Chalk](https://github.com/chalk/chalk) and [Figlet](https://github.com/patorjk/figlet.js). Most accepted guesses come from [an-array-of-english-words](https://github.com/words/an-array-of-english-words) (MIT).
 
-📂 Project Structure
-cli-wordle/
-│
-├── index.js
-├── dictionary.txt
-├── solutions.txt
-├── package.json
-├── README.md
-└── screenshots/
+This is a fan-made learning project. It is not affiliated with The New York Times, which owns Wordle.
 
-Future Improvements
-Daily Challenge Mode
-Difficulty Modes
-Better Duplicate Letter Logic
-Statistics System
-Terminal Animations
-Sound Effects
-
-Author
-arput (afk)
+[ISC licence](LICENSE)
