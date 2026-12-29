@@ -7,7 +7,7 @@ A five-letter word game for your terminal, with a browser version that runs on t
 **[Play it in your browser](https://arp1tz.github.io/WordleCLI/)**, or in a terminal with [Node.js](https://nodejs.org) 20 or newer:
 
 ```bash
-npx github:arp1tz/WordleCLI
+npx https://github.com/arp1tz/WordleCLI/archive/main.tar.gz
 ```
 
 | Terminal | Browser |
@@ -35,7 +35,7 @@ npx github:arp1tz/WordleCLI
 -h, --help       show all options
 ```
 
-With no options you get a menu. For example, `npx github:arp1tz/WordleCLI --daily --hard`.
+With no options you get a menu. In a cloned copy, pass options after `--`, for example `npm start -- --daily --hard`.
 
 ## Work on it
 
