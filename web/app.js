@@ -4,6 +4,7 @@ import {
   KEY_ROWS, MAX_GUESSES, WORD_LENGTH, createGame, dailyWord, dayNumber, emptyStats,
   keyboardState, parseWords, randomWord, recordResult, shareText, submitGuess,
 } from "./engine.js";
+import { analyseGame, takeHint } from "./solver.js";
 
 const $ = (id) => document.getElementById(id);
 const SAVE_KEY = "wordlecli";
@@ -96,7 +97,9 @@ function drawControls() {
   $("hard").disabled = game.rows.length > 0 && game.status === "playing";
   $("contrast").setAttribute("aria-pressed", saved.contrast);
   document.documentElement.toggleAttribute("data-contrast", saved.contrast);
-  $("after").hidden = game.status === "playing";
+  const playing = game.status === "playing";
+  $("hint").hidden = !playing;
+  for (const id of ["share", "analyse", "again"]) $(id).hidden = playing;
 }
 
 function resultMessage() {
@@ -126,8 +129,21 @@ function start(newMode) {
   draw();
 }
 
+function saveDaily() {
+  if (mode === "daily") saved.daily = { day, game };
+  writeSave();
+}
+
+function hint() {
+  let message;
+  ({ game, message } = takeHint(game, solutions));
+  saveDaily(); // So a reload cannot hide the hint.
+  $("message").textContent = message;
+}
+
 function press(key) {
   if (!game || game.status !== "playing") return;
+  if (key === "?") return hint();
   if (key === "Enter") {
     const result = submitGuess(game, typed, allowed);
     if (result.error) {
@@ -141,8 +157,7 @@ function press(key) {
     game = result.game;
     typed = "";
     if (game.status !== "playing") saved.stats = recordResult(saved.stats, game);
-    if (mode === "daily") saved.daily = { day, game };
-    writeSave();
+    saveDaily();
     const left = MAX_GUESSES - game.rows.length;
     draw(game.status === "playing" ? `${left} ${left === 1 ? "guess" : "guesses"} left` : undefined, game.rows.length - 1);
   } else if (key === "Backspace") {
@@ -170,6 +185,24 @@ function drawStats() {
     const bar = element("span", { textContent: count });
     bar.style.setProperty("--share", count / most);
     item.append(bar);
+    return item;
+  }));
+}
+
+function drawAnalysis() {
+  $("steps").replaceChildren(...analyseGame(game, solutions).map((step) => {
+    const item = element("li");
+    const line = element("div");
+    line.append(
+      element("span", { textContent: step.word.toUpperCase() }),
+      element("span", { textContent: step.after ? `${step.before} to ${step.after}` : `${step.before} to 0, solved` }),
+    );
+    const verdict = step.wasBest
+      ? element("p", { textContent: "Best choice" }, { best: "" })
+      : element("p", {
+        textContent: `Leaves ${step.average.toFixed(1)} on average. ${step.best.toUpperCase()} leaves ${step.bestAverage.toFixed(1)}.`,
+      });
+    item.append(line, verdict);
     return item;
   }));
 }
@@ -208,6 +241,11 @@ $("daily").addEventListener("click", () => mode !== "daily" && start("daily"));
 $("random").addEventListener("click", () => start("random"));
 $("again").addEventListener("click", () => start("random"));
 $("share").addEventListener("click", share);
+$("hint").addEventListener("click", () => press("?"));
+$("analyse").addEventListener("click", () => {
+  drawAnalysis();
+  $("analysis").showModal();
+});
 $("contrast").addEventListener("click", () => {
   saved.contrast = !saved.contrast;
   writeSave();
@@ -231,7 +269,7 @@ try {
   allowed = new Set([...words, ...answers]);
   buildKeyboard();
   start("daily");
-  for (const id of ["daily", "random", "hard", "contrast"]) $(id).disabled = false;
+  for (const id of ["daily", "random", "hard", "contrast", "hint"]) $(id).disabled = false;
 } catch {
   $("message").textContent = "The word list did not load. Reload the page to try again.";
 }

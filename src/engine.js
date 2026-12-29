@@ -38,7 +38,7 @@ export function scoreGuess(guess, answer) {
 }
 
 export function createGame(answer, { hard = false } = {}) {
-  return { answer, hard, rows: [], status: "playing" };
+  return { answer, hard, rows: [], hints: 0, status: "playing" };
 }
 
 /** Hard mode: every hint already revealed must be used. Returns a message or null. */
@@ -152,5 +152,6 @@ export function shareText(game, label, { contrast = false } = {}) {
     : { correct: "🟩", present: "🟨", absent: "⬛" };
   const tries = game.status === "won" ? game.rows.length : "X";
   const grid = game.rows.map(({ score }) => score.map((s) => emoji[s]).join(""));
-  return [`WordleCLI ${label} ${tries}/${MAX_GUESSES}${game.hard ? "*" : ""}`, "", ...grid].join("\n");
+  const extras = (game.hard ? "*" : "") + (game.hints ? ` 💡${game.hints}` : "");
+  return [`WordleCLI ${label} ${tries}/${MAX_GUESSES}${extras}`, "", ...grid].join("\n");
 }

@@ -55,6 +55,23 @@ export function keyboard(game, contrast = false) {
   }).join("\n");
 }
 
+/** One line per guess. `steps` comes from analyseGame. */
+export function analysis(steps) {
+  const lines = steps.map((step, i) => {
+    const change = `${String(step.before).padStart(3)} → ${String(step.after).padEnd(3)}`;
+    const verdict = step.wasBest
+      ? chalk.green("best choice")
+      : `left ${step.average.toFixed(1)} on average; ${step.best.toUpperCase()} left ${step.bestAverage.toFixed(1)}`;
+    return `  ${i + 1}  ${chalk.bold(step.word.toUpperCase())}   ${change}   ${verdict}`;
+  });
+  return [
+    chalk.bold("Your guesses"),
+    chalk.dim("  Possible words before → after each guess. Fewer left is better."),
+    "",
+    ...lines,
+  ].join("\n");
+}
+
 export function stats({ played, won, streak, bestStreak, distribution }) {
   const rate = played ? Math.round((won / played) * 100) : 0;
   const most = Math.max(...distribution, 1);

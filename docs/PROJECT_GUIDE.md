@@ -6,7 +6,7 @@ This guide explains the whole project in order. No earlier knowledge is assumed.
 - [2. The words you need](#2-the-words-you-need)
 - [3. How the files fit together](#3-how-the-files-fit-together)
 - [4. One guess, step by step](#4-one-guess-step-by-step)
-- [5. The five ideas worth explaining](#5-the-five-ideas-worth-explaining)
+- [5. The six ideas worth explaining](#5-the-six-ideas-worth-explaining)
 - [6. The terminal version](#6-the-terminal-version)
 - [7. The browser version](#7-the-browser-version)
 - [8. Tests and deployment](#8-tests-and-deployment)
@@ -16,7 +16,7 @@ This guide explains the whole project in order. No earlier knowledge is assumed.
 
 ## 1. The project in one minute
 
-> WordleCLI is a word game. You have six tries to find a hidden five-letter word, and after each guess the colours tell you how close you were. It began as a terminal game in Node.js. I then moved the rules into their own file, so the terminal and a website run exactly the same game. It has a daily word, hard mode, statistics, automated tests, and it deploys itself whenever I push to GitHub.
+> WordleCLI is a word game. You have six tries to find a hidden five-letter word, and after each guess the colours tell you how close you were. It began as a terminal game in Node.js. I then moved the rules into their own file, so the terminal and a website run exactly the same game. It has a daily word, hard mode, statistics, a solver that gives hints and reviews your guesses, automated tests, and it deploys itself whenever I push to GitHub.
 
 To demonstrate it: open the website, play two guesses, then run `npm start` and show the same rules working in a terminal.
 
@@ -38,6 +38,7 @@ To demonstrate it: open the website, play two guesses, then run `npm start` and 
             data/solutions.txt   data/dictionary.txt
                         \           /
                        src/engine.js          the rules
+                       src/solver.js          hints and analysis
                         /           \
               src/cli.js             web/app.js
               src/render.js          web/index.html
@@ -67,7 +68,7 @@ Say the answer is `CRANE` and you type `REACT`.
 
 This loop (**input, update the state, draw the state**) is how most games and web apps work.
 
-## 5. The five ideas worth explaining
+## 5. The six ideas worth explaining
 
 ### Repeated letters
 
@@ -100,9 +101,27 @@ If you edit `solutions.txt`, the daily order changes for everyone.
 
 `hardModeProblem` looks back at each earlier guess. Correct letters must stay in place, and found letters must be used again. It returns a sentence that says exactly what is missing.
 
+### The solver
+
+The solver powers the hint and the analysis after a game. It has three steps:
+
+1. **Filter.** Keep only the answers that would have given exactly the colours seen so far.
+2. **Measure a guess.** Sort the remaining words into groups by the colours that guess would produce. Many small groups are good, because the colours then tell you a lot. If the answer is in a group of `n` words, `n` words are left, and that happens for `n` of the words. So the average left is the sum of `n × n`, divided by the number of words.
+3. **Choose.** Measure every word in the answer list and take the lowest average.
+
+A small example: nine words are left. Guess A splits them into groups of 7, 1 and 1, so the average is (49 + 1 + 1) / 9 = 5.7. Guess B splits them 3, 3 and 3, so it is (9 + 9 + 9) / 9 = 3. Guess B is better.
+
+If the guess could itself be the answer, the code subtracts one from the sum, because then nothing is left to find. That makes a possible answer win a close contest.
+
+`CRANE` is the best opening for this word list. It cuts 276 words to about 8 on average. Playing its own hints, the solver finds every answer in at most four guesses, usually three. A test plays all 276 games, in normal and hard mode, to check that none is lost.
+
+The **analysis** repeats this for each guess you made. It compares averages, not luck: a poor guess can still leave few words by chance.
+
+Two limits are worth knowing. It looks only one guess ahead, so it is a *greedy* algorithm and not proven perfect. It also knows the answer list, which a human player does not. That is why it is stronger than a person.
+
 ### Sharing a result
 
-`shareText` turns scores into coloured squares. It uses only the scores, never the letters, so it cannot spoil the word.
+`shareText` turns scores into coloured squares. It uses only the scores, never the letters, so it cannot spoil the word. If you used hints, 💡 and the number are added.
 
 ## 6. The terminal version
 
@@ -126,9 +145,10 @@ The terminal and the browser keep separate statistics.
 
 ## 8. Tests and deployment
 
-`npm test` runs two sets of tests with Node's built-in test runner:
+`npm test` runs three sets of tests with Node's built-in test runner:
 
 - **Engine tests** check the rules, including repeated letters, hard mode and streaks.
+- **Solver tests** check the filter and the averages, then play every answer.
 - **Terminal tests** start the real program, send it key presses and read what it prints.
 
 `.github/workflows/ci.yml` runs on every push to `main`:
@@ -149,7 +169,7 @@ If a test fails, nothing is published, so the live site stays on the last workin
 | 670 accepted words | More than 12,000 |
 | Repeated answers in the list made some words more likely | 276 unique answers |
 | One file mixed rules, input and drawing | A shared engine with small files around it |
-| No tests, terminal only | 12 automated tests and a website |
+| No tests, terminal only | 19 automated tests and a website |
 
 The first version is still in the Git history, which is a good way to show how the project grew.
 
@@ -158,6 +178,8 @@ The first version is still in the Git history, which is a good way to show how t
 **Why not use React?** The page has one board and one keyboard. Plain JavaScript is enough and loads quickly. With many screens, a framework would start to pay for itself.
 
 **What was the hardest bug?** Repeated letters. One pass through the word cannot get them right, because an exact match later in the word may need the letter first.
+
+**How fast is the solver?** For each of 276 guesses it scores up to 276 words, about 76,000 scores for the first move. That takes a fraction of a second, and the first move is remembered. Checking all 12,000 allowed guesses would be over 40 times slower for little gain.
 
 **Can players cheat?** Yes, because the answer is worked out on their own device. A competitive version would keep the answer on a server and send back only the colours.
 
@@ -178,8 +200,7 @@ The first version is still in the Git history, which is a good way to show how t
 
 ### Medium: a weekend each
 
-- **Solver and hint button.** Filter the answers by every hint so far and suggest the guess that splits the rest best. *Best next step: it is a real algorithm, and easy to show off.*
-- **Guess analysis.** After a game, show how many answers were still possible after each guess.
+- **Watch the solver play.** Let it solve a word step by step and explain each choice.
 - **Challenge link.** Pick a word and send a friend a link with it lightly encoded.
 - **Other lengths,** from four to seven letters.
 - **Install on a phone** and play offline, as a progressive web app.
@@ -194,6 +215,6 @@ The first version is still in the Git history, which is a good way to show how t
 ### How to revamp it
 
 1. **Give it its own name.** Wordle is a trademark of The New York Times, which has had clones taken down before. An original name makes the project safer and more clearly yours.
-2. **Add one feature that nobody expects.** The solver with guess analysis turns "a Wordle clone" into "a game that teaches you to play better".
+2. **Lead with the solver.** It turns "a Wordle clone" into "a game that teaches you to play better". Put it first when you present the project.
 3. **Publish it to npm** under the new name, so `npx your-name` is all anyone needs.
 4. **Record a short GIF** of the terminal game for the top of the README.

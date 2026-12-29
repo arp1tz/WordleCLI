@@ -30,9 +30,11 @@
 
     <div id="board" role="group" aria-label="Guesses"></div>
     <p id="message" role="status">Loading words…</p>
-    <div id="after" hidden>
-      <button type="button" id="share">Copy result</button>
-      <button type="button" id="again">Play a random word</button>
+    <div id="actions">
+      <button type="button" id="hint" disabled>Hint</button>
+      <button type="button" id="share" hidden>Copy result</button>
+      <button type="button" id="analyse" hidden>Analysis</button>
+      <button type="button" id="again" hidden>New word</button>
     </div>
     <div id="keyboard" role="group" aria-label="Keyboard"></div>
   </main>
@@ -46,8 +48,16 @@
       <li><span class="tile" data-state="absent">C</span> Not in the word</li>
     </ul>
     <p><b>--daily</b> gives everyone the same word each day. <b>--hard</b> makes you use every hint you have found.</p>
+    <p><b>Hint</b> suggests the guess that rules out the most words. Shared results show how many hints you used.</p>
     <p>To play in a terminal, with Node.js installed:</p>
     <pre>npx https://github.com/arp1tz/WordleCLI/archive/main.tar.gz</pre>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+
+  <dialog id="analysis" aria-labelledby="analysis-title">
+    <h2 id="analysis-title">Your guesses</h2>
+    <p>How many possible words each guess left. Fewer is better.</p>
+    <ol id="steps"></ol>
     <form method="dialog"><button>Close</button></form>
   </dialog>
 

@@ -7,6 +7,7 @@ import {
   MAX_GUESSES, WORD_LENGTH, createGame, dailyWord, dayNumber, randomWord, recordResult, shareText, submitGuess,
 } from "./engine.js";
 import * as render from "./render.js";
+import { analyseGame, takeHint } from "./solver.js";
 import * as storage from "./storage.js";
 import { allowed, solutions } from "./words.js";
 
@@ -22,7 +23,7 @@ Usage: cli-wordle [options]
   -v, --version    show the version
   -h, --help       show this help
 
-With no options you get a menu.`;
+With no options you get a menu. During a game, press ? for a hint.`;
 
 const OPTIONS = {
   daily: { type: "boolean", short: "d" },
@@ -76,14 +77,16 @@ function draw(...parts) {
 /** Plays one game. Returns the finished game, or null if the player quit. */
 async function play(keys, game, label, contrast) {
   let typed = "";
-  let message = "Type a word, then press Enter. Esc quits.";
+  let message = "Type a five-letter word.";
+  const help = chalk.dim("Enter guess    ? hint    Esc quit");
 
   while (game.status === "playing") {
-    draw(render.heading(label, game.hard, process.stdout.rows), render.board(game, typed, contrast), render.keyboard(game, contrast), message);
+    draw(render.heading(label, game.hard, process.stdout.rows), render.board(game, typed, contrast), render.keyboard(game, contrast), `${message}\n${help}`);
 
     const key = await keys.next();
     if (key === "quit" || key === "escape") return null;
     if (key === "backspace") typed = typed.slice(0, -1);
+    else if (key === "?") ({ game, message } = takeHint(game, solutions));
     else if (key === "return" || key === "enter") {
       const result = submitGuess(game, typed, allowed);
       if (result.error) message = chalk.red(result.error);
@@ -140,13 +143,14 @@ async function run(keys, settings) {
     const saved = storage.load();
     const day = dayNumber();
     const label = mode === "daily" ? `#${day}` : "practice";
+    let game = saved.daily?.game;
 
     if (mode === "daily" && saved.daily?.day === day) {
       draw("You have already played today's word.",
-        ...resultScreen(saved.daily.game, label, saved.stats, settings.contrast));
+        ...resultScreen(game, label, saved.stats, settings.contrast));
     } else {
       const answer = mode === "daily" ? dailyWord(solutions, day) : randomWord(solutions);
-      const game = await play(keys, createGame(answer, settings), label, settings.contrast);
+      game = await play(keys, createGame(answer, settings), label, settings.contrast);
       if (!game) return;
       saved.stats = recordResult(saved.stats, game);
       if (mode === "daily") saved.daily = { day, game };
@@ -155,8 +159,14 @@ async function run(keys, settings) {
       if (!stored) console.log(chalk.red("\nYour statistics could not be saved."));
     }
 
-    console.log("\nr  play a random word    any other key  quit");
-    mode = (await keys.next()).toLowerCase() === "r" ? "random" : null;
+    console.log("\na  analyse my guesses    r  play a random word    any other key  quit");
+    let key = (await keys.next()).toLowerCase();
+    if (key === "a") {
+      draw(render.analysis(analyseGame(game, solutions)));
+      console.log("\nr  play a random word    any other key  quit");
+      key = (await keys.next()).toLowerCase();
+    }
+    mode = key === "r" ? "random" : null;
   }
 }
 

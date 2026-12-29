@@ -19,6 +19,8 @@ npx https://github.com/arp1tz/WordleCLI/archive/main.tar.gz
 - **Daily word:** the same word for everyone each day, worked out without a server
 - **Random words:** play as many as you like
 - **Hard mode:** every hint you find must be used in later guesses
+- **Hints:** press `?` (or the Hint button) for the guess that rules out the most words
+- **Guess analysis:** after a game, see how many words each guess left and what would have been better
 - **Statistics:** games, win rate, streaks and how many guesses you needed
 - **Shareable results:** an emoji grid that does not give the word away
 - **High contrast:** orange and blue tiles; the terminal also uses brackets when colour is off
@@ -51,6 +53,7 @@ npm test
 ```text
 index.js          starts the terminal game
 src/engine.js     the rules, shared by both versions
+src/solver.js     hints and guess analysis, also shared
 src/cli.js        keyboard input and game flow
 src/render.js     terminal drawing
 src/storage.js    saves statistics to ~/.wordlecli.json

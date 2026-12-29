@@ -40,6 +40,17 @@ test("a daily game is won, saved, and cannot be replayed", () => {
   assert.match(run(["--stats"]).stdout, /Played 1 {3}Won 100%/);
 });
 
+test("hints and analysis work in the terminal", () => {
+  const answer = dailyWord(solutions, dayNumber());
+  const result = run(["--random"], "?");
+  assert.match(result.stdout, /Try [A-Z]{5}\. \d+ words still fit\./);
+
+  // Today's game is already saved, so its analysis can be opened again.
+  const review = run(["--daily"], "aq");
+  assert.equal(review.status, 0, review.stderr);
+  assert.match(review.stdout, new RegExp(`1  ${answer.toUpperCase()} .*→ 0`));
+});
+
 test("quitting early does not count as a game", () => {
   assert.equal(run(["--random"], "cra").status, 0);
   assert.match(run(["--stats"]).stdout, /Played 1 /);
